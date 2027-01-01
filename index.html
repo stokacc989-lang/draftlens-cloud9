@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DraftLens — Fearless Draft Organizer &amp; Opponent Tendency Analytics</title>
+<meta name="description" content="A coach's draft room for League of Legends Fearless Draft series: interactive 5v5 pick/ban board, series locks, opponent tendency analytics, and an explainable recommendation engine.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">DL</div>
+    <div>
+      <h1>DRAFT<span>LENS</span></h1>
+      <p>Fearless Draft organizer · opponent tendency analytics</p>
+    </div>
+  </div>
+  <div class="topbar-controls">
+    <label class="field">
+      <span>Opponent scouted</span>
+      <select id="opponentSelect" aria-label="Opponent scouted"></select>
+    </label>
+    <div class="game-badge" id="gameBadge">GAME 1</div>
+    <button class="btn btn-ghost" id="resetSeriesBtn" type="button">Reset series</button>
+    <button class="btn btn-primary" id="exportBtn" type="button">Export draft plan</button>
+  </div>
+</header>
+
+<div class="sample-strip" role="note">
+  <strong>Sample dataset</strong>
+  <span id="sampleStripText">Illustrative bundled sample — not real pro-match data. Every rate below shows its sample size.</span>
+</div>
+
+<section class="stepper" aria-label="Draft progress">
+  <div class="stepper-now" id="stepperNow"></div>
+  <ol class="stepper-track" id="stepperTrack"></ol>
+</section>
+
+<main class="layout">
+  <!-- LEFT: opponent analytics -->
+  <aside class="col col-left" aria-label="Opponent tendency analytics">
+    <section class="panel">
+      <header class="panel-head">
+        <h2>Opponent tendencies</h2>
+        <span class="panel-tag" id="tendencyN"></span>
+      </header>
+      <p class="panel-sub" id="opponentStyle"></p>
+      <h3 class="mini-head">Most picked</h3>
+      <div id="mostPicked"></div>
+      <h3 class="mini-head">Banned against them</h3>
+      <div id="mostBanned"></div>
+      <h3 class="mini-head">First-pick role lean</h3>
+      <div id="firstPickRoles"></div>
+      <p class="fineprint" id="tendencyFoot"></p>
+    </section>
+
+    <section class="panel">
+      <header class="panel-head"><h2>Composition check</h2></header>
+      <div id="compCheck"></div>
+    </section>
+  </aside>
+
+  <!-- CENTER: draft board -->
+  <section class="col col-center" aria-label="Draft board">
+    <div class="board">
+      <div class="team team-blue">
+        <header><span class="team-dot"></span><h2>BLUE — YOUR TEAM</h2><span class="team-score" id="blueCurve"></span></header>
+        <div class="slots" id="bluePicks"></div>
+        <h3 class="mini-head">Bans</h3>
+        <div class="ban-row" id="blueBans"></div>
+      </div>
+      <div class="board-vs" aria-hidden="true">VS</div>
+      <div class="team team-red">
+        <header><span class="team-dot"></span><h2>RED — OPPONENT</h2><span class="team-score" id="redCurve"></span></header>
+        <div class="slots" id="redPicks"></div>
+        <h3 class="mini-head">Bans</h3>
+        <div class="ban-row" id="redBans"></div>
+      </div>
+    </div>
+
+    <section class="panel fearless-panel">
+      <header class="panel-head">
+        <h2>Fearless locks</h2>
+        <span class="panel-tag tag-amber" id="fearlessCount">0 locked</span>
+      </header>
+      <p class="panel-sub">Champions picked in earlier games of this series are locked for <em>both</em> teams. Bans never lock.</p>
+      <div class="chip-row" id="fearlessChips"><span class="empty-note">Nothing locked yet — finish a game to start the Fearless pool shrinkage.</span></div>
+      <div class="board-actions">
+        <button class="btn btn-ghost" id="undoBtn" type="button">Undo last action</button>
+        <button class="btn btn-amber" id="finishGameBtn" type="button" disabled>Finish game → lock picks, start next</button>
+      </div>
+      <div id="seriesHistory"></div>
+    </section>
+
+    <section class="panel pool-panel">
+      <header class="panel-head">
+        <h2>Champion pool</h2>
+        <span class="panel-tag" id="poolHint">Click to assign to the current slot</span>
+      </header>
+      <div class="pool-tools">
+        <input id="poolSearch" type="search" placeholder="Search champion…" aria-label="Search champion">
+        <div class="role-filters" id="roleFilters" role="group" aria-label="Filter by role"></div>
+      </div>
+      <div class="pool-grid" id="poolGrid"></div>
+    </section>
+  </section>
+
+  <!-- RIGHT: recommendations + insights -->
+  <aside class="col col-right" aria-label="Recommendations and insights">
+    <section class="panel">
+      <header class="panel-head">
+        <h2 id="recoTitle">Recommended bans</h2>
+        <span class="panel-tag">explainable score</span>
+      </header>
+      <p class="panel-sub" id="recoSub"></p>
+      <ol class="reco-list" id="recoList"></ol>
+      <p class="fineprint">Scores are transparent heuristics — synergy, counter, role coverage, denial and sample tendency. They are not win-rate predictions. Click a recommendation to play it.</p>
+    </section>
+
+    <section class="panel">
+      <header class="panel-head"><h2>Draft insights</h2><span class="panel-tag">data-backed</span></header>
+      <div id="insights"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="footer">
+  <span>DraftLens — built for the Cloud9 × JetBrains “Sky’s The Limit” hackathon, Category 2 (League of Legends).</span>
+  <span>Static web app · no account · no tracking · works offline from a file.</span>
+</footer>
+
+<dialog id="exportDialog">
+  <header><h2>Draft plan (Markdown)</h2><button class="btn btn-ghost" id="exportClose" type="button">Close</button></header>
+  <textarea id="exportText" readonly rows="18" aria-label="Exported draft plan"></textarea>
+  <div class="board-actions">
+    <button class="btn btn-ghost" id="exportCopy" type="button">Copy to clipboard</button>
+    <button class="btn btn-primary" id="exportDownload" type="button">Download .md</button>
+  </div>
+</dialog>
+
+<script src="src/data.js"></script>
+<script src="src/logic.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

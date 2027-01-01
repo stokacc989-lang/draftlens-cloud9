@@ -1,0 +1,14 @@
+{
+  "name": "draftlens-cloud9",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DraftLens \u2014 Fearless Draft organizer and opponent pick/ban tendency analytics for League of Legends coaches.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 4173"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
