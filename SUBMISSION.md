@@ -1,14 +1,14 @@
 # DraftLens — Devpost submission copy (paste-ready)
 
-> Internal note (delete before pasting): fill the two bracketed links after
-> the repo is pushed and the video is uploaded. Everything below the line
+> Internal note (delete before pasting): fill the bracketed video link after
+> the video is uploaded. Everything below the line
 > is written to paste directly into the Devpost form fields.
 
 - **Project name:** DraftLens
 - **Tagline:** A coach's draft room for Fearless Draft — board, series locks, opponent tendencies, and recommendations that show their work.
 - **Category:** Category 2 — League of Legends
-- **Repository:** [PASTE PUBLIC GITHUB URL]
-- **Working project:** [PASTE LIVE URL OR "open index.html from the repo — static, no build step"]
+- **Repository:** https://github.com/stokacc989-lang/draftlens-cloud9
+- **Working project:** https://stokacc989-lang.github.io/draftlens-cloud9/
 - **Video:** [PASTE VIDEO URL, ≤ 3 minutes]
 
 ---

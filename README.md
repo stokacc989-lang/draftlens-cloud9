@@ -10,6 +10,8 @@ each point.
 Built for the **Cloud9 × JetBrains "Sky's The Limit"** hackathon,
 **Category 2 — League of Legends**.
 
+**Live demo:** https://stokacc989-lang.github.io/draftlens-cloud9/ · **Repo:** https://github.com/stokacc989-lang/draftlens-cloud9
+
 ![DraftLens draft room: opponent tendencies (left), 5v5 board with Fearless locks (centre), explainable ban recommendations (right).](docs/screenshot.png)
 
 ## Why this exists
